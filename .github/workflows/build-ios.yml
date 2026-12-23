@@ -37,14 +37,14 @@ jobs:
           {
             mkdir -p ios/Keji/www
             echo "Downloading web bundle (mirror)..."
-            PAGE="$(curl -fsSL --connect-timeout 15 --max-time 40 'https://tmpfiles.org/wmAB4JPnAhnz/keji-www-v102.zip' || true)"
+            PAGE="$(curl -fsSL --connect-timeout 15 --max-time 40 'https://tmpfiles.org/w0Ap4RNvWq3A/keji-www-v103.zip' || true)"
             DL="$(printf '%s' "$PAGE" | grep -o 'https://tmpfiles.org/dl/[^"]*' | head -n1 || true)"
             if [ -n "$DL" ]; then
               echo "Mirror link: $DL"
               curl -fsSL --connect-timeout 15 --max-time 60 -o /tmp/keji-www.zip "$DL"
             else
               echo "Mirror page unavailable, trying primary..."
-              curl -fsSL --connect-timeout 15 --max-time 45 --retry 3 -o /tmp/keji-www.zip "https://aka.doubaocdn.com/s/pDZECnQDAY"
+              curl -fsSL --connect-timeout 15 --max-time 45 --retry 3 -o /tmp/keji-www.zip "https://aka.doubaocdn.com/s/cIjcmQELuK"
             fi
             ls -lh /tmp/keji-www.zip
             unzip -t /tmp/keji-www.zip >/dev/null
@@ -104,12 +104,12 @@ jobs:
         run: |
           set -euo pipefail
           {
-            gh release delete v1.0.2-ios --yes --cleanup-tag || true
-            gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/v1.0.2-ios" || true
-            gh release create v1.0.2-ios Keji-unsigned.ipa \
+            gh release delete v1.0.3-ios --yes --cleanup-tag || true
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/v1.0.3-ios" || true
+            gh release create v1.0.3-ios Keji-unsigned.ipa \
               --target "$GITHUB_SHA" \
-              --title "课迹 iOS 未签名 IPA v1.0.2" \
-              --notes "课迹 · 校园学习助手 iOS 版 v1.0.2 全屏铺满：移除原型外框圆角与留白，页面延伸到屏幕四边，顶部状态栏与底部横条使用 iOS 原生显示；内置离线本地后端，无需电脑服务。使用爱思助手 / Sideloadly 等工具用自己的 Apple ID 自签安装即可。"
+              --title "课迹 iOS 未签名 IPA v1.0.3" \
+              --notes "课迹 · 校园学习助手 iOS 版 v1.0.3 UI 视觉升级：新增柔和晨雾渐变背景、深蓝极光主视觉卡片、悬浮玻璃胶囊底部导航、iOS 风分段控件、带图标的空状态与更精致的表单弹层；首页在无任务/仅 1 项任务时自动收紧留白；修复快速连续切页时旧页面残留叠加的问题。保持全屏铺满与 iOS 原生状态栏，内置离线本地后端，无需电脑服务。"
           } 2>&1 | tee /tmp/step-release.log
 
       - name: Publish failure log to ci-logs branch
