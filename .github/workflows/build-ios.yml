@@ -15,7 +15,7 @@ concurrency:
 jobs:
   build:
     runs-on: macos-15-intel
-    timeout-minutes: 30
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -25,89 +25,112 @@ jobs:
 
       - name: Generate app icon
         run: |
-          python3 -m pip install --quiet --break-system-packages pillow
-          python3 ios/make_icon.py
+          set -euo pipefail
+          {
+            python3 -m pip install --quiet --break-system-packages --timeout 20 --retries 2 pillow
+            python3 ios/make_icon.py
+          } 2>&1 | tee /tmp/step-icon.log
 
       - name: Fetch embedded web bundle
         run: |
           set -euo pipefail
-          mkdir -p ios/Keji/www
-          echo "Downloading web bundle (mirror)..."
-          PAGE="$(curl -fsSL --connect-timeout 15 --max-time 40 'https://tmpfiles.org/wcAa4kFNQCrJ/keji-www.zip' || true)"
-          DL="$(printf '%s' "$PAGE" | grep -o 'https://tmpfiles.org/dl/[^"]*' | head -n1 || true)"
-          if [ -n "$DL" ]; then
-            echo "Mirror link: $DL"
-            curl -fsSL --connect-timeout 15 --max-time 60 -o /tmp/keji-www.zip "$DL"
-          else
-            echo "Mirror page unavailable, trying primary..."
-            curl -fsSL --connect-timeout 15 --max-time 45 -o /tmp/keji-www.zip "https://aka.doubaocdn.com/s/R1DMy10Qic"
-          fi
-          ls -lh /tmp/keji-www.zip
-          unzip -t /tmp/keji-www.zip >/dev/null
-          unzip -o -q /tmp/keji-www.zip -d ios/Keji/www
-          ls -la ios/Keji/www ios/Keji/www/static/js ios/Keji/www/static/css
+          {
+            mkdir -p ios/Keji/www
+            echo "Downloading web bundle (mirror)..."
+            PAGE="$(curl -fsSL --connect-timeout 15 --max-time 40 'https://tmpfiles.org/wcAa4kFNQCrJ/keji-www.zip' || true)"
+            DL="$(printf '%s' "$PAGE" | grep -o 'https://tmpfiles.org/dl/[^"]*' | head -n1 || true)"
+            if [ -n "$DL" ]; then
+              echo "Mirror link: $DL"
+              curl -fsSL --connect-timeout 15 --max-time 60 -o /tmp/keji-www.zip "$DL"
+            else
+              echo "Mirror page unavailable, trying primary..."
+              curl -fsSL --connect-timeout 15 --max-time 45 -o /tmp/keji-www.zip "https://aka.doubaocdn.com/s/R1DMy10Qic"
+            fi
+            ls -lh /tmp/keji-www.zip
+            unzip -t /tmp/keji-www.zip >/dev/null
+            unzip -o -q /tmp/keji-www.zip -d ios/Keji/www
+            ls -la ios/Keji/www ios/Keji/www/static/js ios/Keji/www/static/css
+          } 2>&1 | tee /tmp/step-fetch.log
 
-      - name: Install XcodeGen
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: "1"
-          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+      - name: Compile Swift shell (iphoneos arm64)
         run: |
-          brew install xcodegen
-          xcodegen --version
+          set -euo pipefail
+          {
+            SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
+            echo "SDK=$SDK"
+            mkdir -p build
+            xcrun --sdk iphoneos swiftc \
+              -parse-as-library \
+              -target arm64-apple-ios15.0 \
+              -sdk "$SDK" \
+              -O \
+              -framework UIKit -framework WebKit \
+              ios/Keji/AppDelegate.swift \
+              -o build/Keji
+            file build/Keji
+            otool -L build/Keji
+          } 2>&1 | tee /tmp/step-compile.log
 
-      - name: Generate Xcode project
+      - name: Assemble and sign-free package
         run: |
-          cd ios
-          xcodegen generate
-          ls -la
-
-      - name: Build unsigned app
-        run: |
-          set -o pipefail
-          cd ios
-          xcodebuild \
-            -project Keji.xcodeproj \
-            -scheme Keji \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            DEVELOPMENT_TEAM="" \
-            build 2>&1 | tee build.log | tail -n 80
-
-      - name: Package unsigned IPA
-        run: |
-          set -e
-          cd ios
-          APP=build/Build/Products/Release-iphoneos/Keji.app
-          ls -la "$APP"
-          ls -la "$APP/www" | head
-          rm -rf Payload Keji-unsigned.ipa
-          mkdir -p Payload
-          cp -R "$APP" Payload/Keji.app
-          zip -qry ../Keji-unsigned.ipa Payload
-          cd ..
-          ls -lh Keji-unsigned.ipa
-          shasum -a 256 Keji-unsigned.ipa
+          set -euo pipefail
+          {
+            APP=build/Keji.app
+            rm -rf "$APP" Payload Keji-unsigned.ipa
+            mkdir -p "$APP"
+            cp build/Keji "$APP/Keji"
+            cp ios/Keji/Info.plist "$APP/Info.plist"
+            cp -R ios/Keji/www "$APP/www"
+            xcrun actool ios/Keji/Assets.xcassets \
+              --compile "$APP" \
+              --platform iphoneos \
+              --minimum-deployment-target 15.0 \
+              --app-icon AppIcon \
+              --output-partial-info-plist build/partial-info.plist
+            ls -la "$APP"
+            ls -la "$APP/www" | head
+            mkdir -p Payload
+            cp -R "$APP" Payload/Keji.app
+            zip -qry Keji-unsigned.ipa Payload
+            ls -lh Keji-unsigned.ipa
+            unzip -l Keji-unsigned.ipa | head -n 40
+            shasum -a 256 Keji-unsigned.ipa
+          } 2>&1 | tee /tmp/step-package.log
 
       - name: Publish GitHub Release with IPA
         if: success()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -e
+          set -euo pipefail
           gh release delete v1.0.0-ios --yes --cleanup-tag || true
           git tag -f v1.0.0-ios || true
           gh release create v1.0.0-ios Keji-unsigned.ipa \
             --title "课迹 iOS 未签名 IPA v1.0.0" \
             --notes "课迹 · 校园学习助手 iOS 版（未签名 IPA，内置离线本地后端，无需电脑服务）。使用爱思助手 / Sideloadly 等工具用自己的 Apple ID 自签安装即可。"
 
-      - name: Upload build log on failure
+      - name: Publish failure log to ci-logs branch
         if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-log
-          path: |
-            ios/build.log
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          LOG=/tmp/ci-failure.log
+          {
+            echo "run: $GITHUB_RUN_ID"
+            echo "date: $(date -u)"
+            echo "commit: $GITHUB_SHA"
+            for f in /tmp/step-icon.log /tmp/step-fetch.log /tmp/step-compile.log /tmp/step-package.log /tmp/keji-www.zip; do
+              if [ -f "$f" ]; then echo "===== $f ====="; if [ "$f" = "/tmp/keji-www.zip" ]; then ls -lh "$f"; else tail -n 300 "$f"; fi; fi
+            done
+            echo "===== env ====="
+            xcodebuild -version || true
+            sw_vers || true
+          } > "$LOG" 2>&1
+          tail -n 60 "$LOG" || true
+          B64=$(base64 -i "$LOG" | tr -d '\n')
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/ci-logs" -f sha="$GITHUB_SHA" >/dev/null 2>&1 || true
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/logs/run-${GITHUB_RUN_ID}.log" \
+            -f message="ci log ${GITHUB_RUN_ID}" \
+            -f content="$B64" \
+            -f branch="ci-logs"
