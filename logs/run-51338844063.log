@@ -1,0 +1,117 @@
+run: 51338844063
+date: Wed Dec 23 13:03:49 UTC 2026
+commit: a5f909c8a4c951ebd2ba21d816d603b27533dbb3
+===== /tmp/step-icon.log =====
+icon generated: /Users/runner/work/keji-ios/keji-ios/ios/Keji/Assets.xcassets/AppIcon.appiconset/icon-1024.png 19106
+===== /tmp/step-fetch.log =====
+Downloading web bundle (mirror)...
+Mirror link: https://tmpfiles.org/dl/1798031278.5deadb061d6a91f2/wcAa4kFNQCrJ/keji-www.zip
+-rw-r--r--  1 runner  wheel    50K Dec 23 13:02 /tmp/keji-www.zip
+ios/Keji/www:
+total 80
+drwxr-xr-x  4 runner  staff    128 Dec 23 13:02 .
+drwxr-xr-x  6 runner  staff    192 Dec 23 13:02 ..
+-rw-r--r--  1 runner  staff  40532 Dec 23  2026 index.html
+drwxr-xr-x  4 runner  staff    128 Dec 23 13:02 static
+
+ios/Keji/www/static/css:
+total 56
+drwxr-xr-x  5 runner  staff   160 Dec 23 13:02 .
+drwxr-xr-x  4 runner  staff   128 Dec 23 13:02 ..
+-rw-r--r--  1 runner  staff  9530 Dec 23  2026 app.css
+-rw-r--r--  1 runner  staff  9062 Dec 23  2026 base.css
+-rw-r--r--  1 runner  staff   390 Dec 23  2026 ios.css
+
+ios/Keji/www/static/js:
+total 296
+drwxr-xr-x  4 runner  staff    128 Dec 23 13:02 .
+drwxr-xr-x  4 runner  staff    128 Dec 23 13:02 ..
+-rw-r--r--  1 runner  staff  91852 Dec 23  2026 app.js
+-rw-r--r--  1 runner  staff  55468 Dec 23  2026 local-backend.js
+===== /tmp/step-compile.log =====
+SDK=/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk
+build/Keji: Mach-O 64-bit executable arm64
+build/Keji:
+	/System/Library/Frameworks/UIKit.framework/UIKit (compatibility version 1.0.0, current version 8506.1.101)
+	/System/Library/Frameworks/WebKit.framework/WebKit (compatibility version 1.0.0, current version 621.2.5)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1351.0.0)
+	/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics (compatibility version 64.0.0, current version 1889.5.3)
+	/System/Library/Frameworks/Foundation.framework/Foundation (compatibility version 300.0.0, current version 3502.0.0)
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 1900.180.0)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	/usr/lib/swift/libswiftCore.dylib (compatibility version 1.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0, weak)
+	/usr/lib/swift/libswiftCoreImage.dylib (compatibility version 1.0.0, current version 2.1.0, weak)
+	/usr/lib/swift/libswiftDarwin.dylib (compatibility version 1.0.0, current version 310.100.8, weak)
+	/usr/lib/swift/libswiftDataDetection.dylib (compatibility version 1.0.0, current version 801.2.0, weak)
+	/usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 54.0.0, weak)
+	/usr/lib/swift/libswiftMetal.dylib (compatibility version 1.0.0, current version 368.12.0, weak)
+	/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 940.4.0, weak)
+	/usr/lib/swift/libswiftQuartzCore.dylib (compatibility version 1.0.0, current version 4.0.0, weak)
+	/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib (compatibility version 1.0.0, current version 841.8.0, weak)
+	/usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 69.120.3, weak)
+	/usr/lib/swift/libswiftUIKit.dylib (compatibility version 1.0.0, current version 1.0.0)
+	/usr/lib/swift/libswiftFoundation.dylib (compatibility version 1.0.0, current version 1.0.0)
+===== /tmp/step-package.log =====
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>com.apple.actool.compilation-results</key>
+	<dict>
+		<key>output-files</key>
+		<array>
+			<string>/Users/runner/work/keji-ios/keji-ios/build/Keji.app/AppIcon60x60@2x.png</string>
+			<string>/Users/runner/work/keji-ios/keji-ios/build/Keji.app/AppIcon76x76@2x~ipad.png</string>
+			<string>/Users/runner/work/keji-ios/keji-ios/build/Keji.app/Assets.car</string>
+			<string>/Users/runner/work/keji-ios/keji-ios/build/partial-info.plist</string>
+		</array>
+	</dict>
+</dict>
+</plist>
+total 456
+drwxr-xr-x  8 runner  staff     256 Dec 23 13:03 .
+drwxr-xr-x  5 runner  staff     160 Dec 23 13:03 ..
+-rw-r--r--  1 runner  staff    5740 Dec 23 13:03 AppIcon60x60@2x.png
+-rw-r--r--  1 runner  staff    7617 Dec 23 13:03 AppIcon76x76@2x~ipad.png
+-rw-r--r--  1 runner  staff   67903 Dec 23 13:03 Assets.car
+-rw-r--r--  1 runner  staff    1536 Dec 23 13:03 Info.plist
+-rwxr-xr-x  1 runner  staff  139640 Dec 23 13:03 Keji
+drwxr-xr-x  4 runner  staff     128 Dec 23 13:03 www
+total 80
+drwxr-xr-x  4 runner  staff    128 Dec 23 13:03 .
+drwxr-xr-x  8 runner  staff    256 Dec 23 13:03 ..
+-rw-r--r--  1 runner  staff  40532 Dec 23 13:03 index.html
+drwxr-xr-x  4 runner  staff    128 Dec 23 13:03 static
+-rw-r--r--  1 runner  staff   113K Dec 23 13:03 Keji-unsigned.ipa
+Archive:  Keji-unsigned.ipa
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  12-23-2026 13:03   Payload/
+        0  12-23-2026 13:03   Payload/Keji.app/
+   139640  12-23-2026 13:03   Payload/Keji.app/Keji
+     5740  12-23-2026 13:03   Payload/Keji.app/AppIcon60x60@2x.png
+        0  12-23-2026 13:03   Payload/Keji.app/www/
+    40532  12-23-2026 13:03   Payload/Keji.app/www/index.html
+        0  12-23-2026 13:03   Payload/Keji.app/www/static/
+        0  12-23-2026 13:03   Payload/Keji.app/www/static/css/
+     9530  12-23-2026 13:03   Payload/Keji.app/www/static/css/app.css
+     9062  12-23-2026 13:03   Payload/Keji.app/www/static/css/base.css
+      390  12-23-2026 13:03   Payload/Keji.app/www/static/css/ios.css
+        0  12-23-2026 13:03   Payload/Keji.app/www/static/js/
+    55468  12-23-2026 13:03   Payload/Keji.app/www/static/js/local-backend.js
+    91852  12-23-2026 13:03   Payload/Keji.app/www/static/js/app.js
+    67903  12-23-2026 13:03   Payload/Keji.app/Assets.car
+     7617  12-23-2026 13:03   Payload/Keji.app/AppIcon76x76@2x~ipad.png
+     1536  12-23-2026 13:03   Payload/Keji.app/Info.plist
+---------                     -------
+   429270                     17 files
+dcc762cd4dc3fad878d456d246912907aae037dcf90ac843d05628080b0406f4  Keji-unsigned.ipa
+===== /tmp/keji-www.zip =====
+-rw-r--r--  1 runner  wheel    50K Dec 23 13:02 /tmp/keji-www.zip
+===== env =====
+Xcode 16.4
+Build version 16F6
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
