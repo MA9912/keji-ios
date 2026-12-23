@@ -1,0 +1,94 @@
+name: build-ios-ipa
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version && sw_vers
+
+      - name: Generate app icon
+        run: |
+          python3 -m pip install --quiet --break-system-packages pillow
+          python3 ios/make_icon.py
+
+      - name: Fetch embedded web bundle
+        run: |
+          set -e
+          mkdir -p ios/Keji/www
+          curl -fL --retry 3 --retry-delay 2 -o /tmp/keji-www.zip "https://aka.doubaocdn.com/s/R1DMy10Qic"
+          ls -lh /tmp/keji-www.zip
+          unzip -o -q /tmp/keji-www.zip -d ios/Keji/www
+          ls -la ios/Keji/www ios/Keji/www/static/js ios/Keji/www/static/css
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: |
+          cd ios
+          xcodegen generate
+          ls -la
+
+      - name: Build unsigned app
+        run: |
+          set -o pipefail
+          cd ios
+          xcodebuild \
+            -project Keji.xcodeproj \
+            -scheme Keji \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build 2>&1 | tee build.log | tail -n 60
+
+      - name: Package unsigned IPA
+        run: |
+          set -e
+          cd ios
+          APP=build/Build/Products/Release-iphoneos/Keji.app
+          ls -la "$APP"
+          ls -la "$APP/www" | head
+          rm -rf Payload Keji-unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP" Payload/Keji.app
+          zip -qry ../Keji-unsigned.ipa Payload
+          cd ..
+          ls -lh Keji-unsigned.ipa
+          shasum -a 256 Keji-unsigned.ipa
+
+      - name: Publish GitHub Release with IPA
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          gh release delete v1.0.0-ios --yes --cleanup-tag || true
+          git tag -f v1.0.0-ios || true
+          gh release create v1.0.0-ios Keji-unsigned.ipa \
+            --title "课迹 iOS 未签名 IPA v1.0.0" \
+            --notes "课迹 · 校园学习助手 iOS 版（未签名 IPA，内置离线本地后端，无需电脑服务）。使用爱思助手 / Sideloadly 等工具用自己的 Apple ID 自签安装即可。"
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: |
+            ios/build.log
