@@ -1,8 +1,8 @@
-# 课迹 · 校园学习助手 iOS 版（v1.0.0）
+# 课迹 · 校园学习助手 iOS 版（v1.0.1）
 
 把桌面 XD 原型「课迹_校园学习助手」的 14 个画板完整做成了可自签安装的 iPhone App：
 
-- **原生外壳**：Swift + WKWebView，单窗口全屏，保留原型自带的状态栏 / Home 指示条；支持 `file://` 本地加载、超链外跳、`window.open`。
+- **原生外壳**：Swift + WKWebView，单窗口全屏，使用 iOS 原生状态栏（实时时间/信号/电量，随页面深浅色自动切换文字颜色）与系统 Home 指示条；支持 `file://` 本地加载、超链外跳、`window.open`。
 - **离线本地后端**：`static/js/local-backend.js` 用 localStorage 完整复刻 Flask + SQLite 版 22 个接口：注册/登录/验证码/忘记密码/改密/社交登录、首页与今日计划、课程增删改查、添加任务、作业详情/提交、发现点赞收藏搜索、学习报告、个人资料、通知、反馈。无需电脑、无需 Wi-Fi。
 - **同一套前端**：直接复用全栈版 14 屏前端（`templates/index.html` + `base.css/app.css/app.js`），仅把资源路径改成相对路径，并在 `api()` 中优先走 `window.KejiLocal`。
 
@@ -15,7 +15,7 @@ ios/
 ├── make_icon.py                  # 构建时生成 1024×1024 App 图标
 └── Keji/
     ├── AppDelegate.swift         # WKWebView 原生壳
-    ├── Info.plist                # 显示名「课迹」、Bundle ID com.ma9912.keji、隐藏系统状态栏、仅竖屏
+    ├── Info.plist                # 显示名「课迹」、Bundle ID com.ma9912.keji、显示系统状态栏、仅竖屏
     ├── Assets.xcassets/          # AppIcon
     └── www/                      # 内置网页（CI 从资源包解压，本地已包含）
         ├── index.html
@@ -28,7 +28,7 @@ ios/
 - 显示名称：**课迹**
 - Bundle ID：`com.ma9912.keji`（用 Sideloadly 自签时可勾选 Change Bundle ID 改成随机值）
 - 最低系统：iOS 15.0
-- 版本：1.0.0 (1)
+- 版本：1.0.1 (2)
 - 演示账号：`13800138000` / `Keji2026`
 - 数据存储：App 沙盒 `localStorage`，键 `keji_ios_db_v1`
 - 重置数据：删除 App 重装，或 Safari 调试里清除 localStorage
@@ -48,8 +48,8 @@ ios/
   3. `xcrun --sdk iphoneos swiftc -target arm64-apple-ios15.0 ... AppDelegate.swift` 直接编译原生壳
   4. `xcrun actool` 编译 AppIcon 资源目录
   5. 组装 `Payload/Keji.app` → `Keji-unsigned.ipa`
-  6. `gh release create v1.0.0-ios Keji-unsigned.ipa` 发布到 Releases
-- 已构建产物：`https://github.com/MA9912/keji-ios/releases/tag/v1.0.0-ios`
+  6. `gh release create v1.0.1-ios Keji-unsigned.ipa` 发布到 Releases
+- 已构建产物：`https://github.com/MA9912/keji-ios/releases/tag/v1.0.1-ios`
 
 ## 自签安装
 

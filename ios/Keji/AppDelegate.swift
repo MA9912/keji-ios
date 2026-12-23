@@ -16,8 +16,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 }
 
-final class KejiViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
+final class KejiViewController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     private var webView: WKWebView!
+    // 原生状态栏样式：启动页为深色背景，默认白色文字，随后由网页路由通知切换
+    private var statusBarStyle: UIStatusBarStyle = .lightContent
+
+    override var preferredStatusBarStyle: UIStatusBarStyle { statusBarStyle }
+    override var prefersStatusBarHidden: Bool { false }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -27,6 +32,7 @@ final class KejiViewController: UIViewController, WKNavigationDelegate, WKUIDele
         config.allowsInlineMediaPlayback = true
         config.preferences.javaScriptCanOpenWindowsAutomatically = true
         config.defaultWebpagePreferences.allowsContentJavaScript = true
+        config.userContentController.add(self, name: "kejiStatusBar")
 
         webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = self
@@ -86,6 +92,16 @@ final class KejiViewController: UIViewController, WKNavigationDelegate, WKUIDele
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         showFatal("页面加载失败：\(error.localizedDescription)")
+    }
+
+    // 网页路由切换页面主题时，同步原生状态栏文字颜色
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.name == "kejiStatusBar", let theme = message.body as? String else { return }
+        let style: UIStatusBarStyle = theme == "dark" ? .lightContent : .darkContent
+        if statusBarStyle != style {
+            statusBarStyle = style
+            setNeedsStatusBarAppearanceUpdate()
+        }
     }
 
     private func showFatal(_ message: String) {
