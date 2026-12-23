@@ -30,15 +30,30 @@ jobs:
 
       - name: Fetch embedded web bundle
         run: |
-          set -e
+          set -euo pipefail
           mkdir -p ios/Keji/www
-          curl -fL --retry 3 --retry-delay 2 -o /tmp/keji-www.zip "https://aka.doubaocdn.com/s/R1DMy10Qic"
+          echo "Downloading web bundle (mirror)..."
+          PAGE="$(curl -fsSL --connect-timeout 15 --max-time 40 'https://tmpfiles.org/wcAa4kFNQCrJ/keji-www.zip' || true)"
+          DL="$(printf '%s' "$PAGE" | grep -o 'https://tmpfiles.org/dl/[^"]*' | head -n1 || true)"
+          if [ -n "$DL" ]; then
+            echo "Mirror link: $DL"
+            curl -fsSL --connect-timeout 15 --max-time 60 -o /tmp/keji-www.zip "$DL"
+          else
+            echo "Mirror page unavailable, trying primary..."
+            curl -fsSL --connect-timeout 15 --max-time 45 -o /tmp/keji-www.zip "https://aka.doubaocdn.com/s/R1DMy10Qic"
+          fi
           ls -lh /tmp/keji-www.zip
+          unzip -t /tmp/keji-www.zip >/dev/null
           unzip -o -q /tmp/keji-www.zip -d ios/Keji/www
           ls -la ios/Keji/www ios/Keji/www/static/js ios/Keji/www/static/css
 
       - name: Install XcodeGen
-        run: brew install xcodegen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: |
+          brew install xcodegen
+          xcodegen --version
 
       - name: Generate Xcode project
         run: |
@@ -60,7 +75,7 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
-            build 2>&1 | tee build.log | tail -n 60
+            build 2>&1 | tee build.log | tail -n 80
 
       - name: Package unsigned IPA
         run: |
