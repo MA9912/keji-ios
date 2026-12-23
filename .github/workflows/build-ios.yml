@@ -103,11 +103,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          gh release delete v1.0.0-ios --yes --cleanup-tag || true
-          git tag -f v1.0.0-ios || true
-          gh release create v1.0.0-ios Keji-unsigned.ipa \
-            --title "课迹 iOS 未签名 IPA v1.0.0" \
-            --notes "课迹 · 校园学习助手 iOS 版（未签名 IPA，内置离线本地后端，无需电脑服务）。使用爱思助手 / Sideloadly 等工具用自己的 Apple ID 自签安装即可。"
+          {
+            gh release delete v1.0.0-ios --yes --cleanup-tag || true
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/v1.0.0-ios" || true
+            gh release create v1.0.0-ios Keji-unsigned.ipa \
+              --target "$GITHUB_SHA" \
+              --title "课迹 iOS 未签名 IPA v1.0.0" \
+              --notes "课迹 · 校园学习助手 iOS 版（未签名 IPA，内置离线本地后端，无需电脑服务）。使用爱思助手 / Sideloadly 等工具用自己的 Apple ID 自签安装即可。"
+          } 2>&1 | tee /tmp/step-release.log
 
       - name: Publish failure log to ci-logs branch
         if: failure()
@@ -120,7 +123,7 @@ jobs:
             echo "run: $GITHUB_RUN_ID"
             echo "date: $(date -u)"
             echo "commit: $GITHUB_SHA"
-            for f in /tmp/step-icon.log /tmp/step-fetch.log /tmp/step-compile.log /tmp/step-package.log /tmp/keji-www.zip; do
+            for f in /tmp/step-icon.log /tmp/step-fetch.log /tmp/step-compile.log /tmp/step-package.log /tmp/step-release.log /tmp/keji-www.zip; do
               if [ -f "$f" ]; then echo "===== $f ====="; if [ "$f" = "/tmp/keji-www.zip" ]; then ls -lh "$f"; else tail -n 300 "$f"; fi; fi
             done
             echo "===== env ====="
